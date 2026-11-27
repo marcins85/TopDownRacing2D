@@ -8,15 +8,24 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FetchContent)
 
+set(FETCHCONTENT_QUIET OFF)
+set(CMAKE_MESSAGE_LOG_LEVEL VERBOSE)
+
 FetchContent_Declare(
     raylib
     GIT_REPOSITORY https://github.com/raysan5/raylib.git
     GIT_TAG 5.5
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
 )
 
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
+message(STATUS "Downloading and configuring raylib...")
+
 FetchContent_MakeAvailable(raylib)
+
+message(STATUS "Raylib configured successfully.")
 
 add_executable(TopDownRacing2D
     src/main.cpp
