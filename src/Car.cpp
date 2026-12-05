@@ -1,4 +1,6 @@
 #include "Car.h"
+#include "raymath.h"
+#include <iostream>
 
 Car::Car(Vector2 p, float s, int w, int h, float r) : position(p), speed(s), width(w), height(h), rotationSpeed(r)
 {
@@ -27,14 +29,17 @@ float Car::GetSpeed() const
 
 void Car::HandleMovement(float dt)
 {
+	Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
 	if (IsKeyDown(KEY_W))
 	{
-		position.y -= speed * dt;
+		position.y += forward.y * speed * dt;
+		position.x += forward.x * speed * dt;
 	}
 
 	if (IsKeyDown(KEY_S))
 	{
-		position.y += speed * dt;
+		position.y -= forward.y * speed * dt;
+		position.x -= forward.x * speed * dt;
 	}
 
 	if (IsKeyDown(KEY_A))
