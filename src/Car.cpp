@@ -55,6 +55,17 @@ void Car::HandleMovement(float dt)
 
 void Car::Render() const
 {
-	Rectangle rec = { (int)position.x, (int)position.y, width, height };
-	DrawRectanglePro(rec, { (float)width/2, (float)height/2 }, rotation, RED);
+	Rectangle rec = { 
+		position.x, 
+		position.y, 
+		static_cast<float>(width), 
+		static_cast<float>(height)
+	};
+
+	Vector2 origin = {
+		width / 2.0f,
+		height / 2.0f
+	};
+
+	DrawRectanglePro(rec, origin, rotation, RED);
 }
