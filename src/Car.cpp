@@ -2,17 +2,17 @@
 #include "raymath.h"
 #include <iostream>
 
-Car::Car(Vector2 p, float s, int w, int h, float r) : position(p), speed(s), width(w), height(h), rotationSpeed(r)
+Car::Car(Vector2 p, float s, float w, float h, float r) : position(p), speed(s), width(w), height(h), rotationSpeed(r)
 {
 
 }
 
-int Car::GetWidth() const
+float Car::GetWidth() const
 {
 	return width;
 }
 
-int Car::GetHeight() const
+float Car::GetHeight() const
 {
 	return height;
 }
@@ -58,8 +58,8 @@ void Car::Render() const
 	Rectangle rec = { 
 		position.x, 
 		position.y, 
-		static_cast<float>(width), 
-		static_cast<float>(height)
+		width, 
+		height
 	};
 
 	Vector2 origin = {
