@@ -29,6 +29,8 @@ message(STATUS "Raylib configured successfully.")
 
 add_executable(TopDownRacing2D
     src/main.cpp
+    src/Game.cpp
+    src/Car.cpp
 )
 
 target_include_directories(TopDownRacing2D PRIVATE include)
