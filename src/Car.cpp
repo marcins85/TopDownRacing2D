@@ -27,30 +27,17 @@ float Car::GetSpeed() const
 	return speed;
 }
 
-void Car::HandleMovement(float dt)
+void Car::HandleMovement(CarInput input, float dt)
 {
 	Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
-	if (IsKeyDown(KEY_W))
-	{
-		position.y += forward.y * speed * dt;
-		position.x += forward.x * speed * dt;
-	}
 
-	if (IsKeyDown(KEY_S))
-	{
-		position.y -= forward.y * speed * dt;
-		position.x -= forward.x * speed * dt;
-	}
+	position += forward * input.throttle * speed * dt;
+	rotation += input.steering * rotationSpeed * dt;
+}
 
-	if (IsKeyDown(KEY_A))
-	{
-		rotation -= rotationSpeed * dt;
-	}
-
-	if (IsKeyDown(KEY_D))
-	{
-		rotation += rotationSpeed * dt;
-	}
+void Car::Update(CarInput input, float dt)
+{
+	HandleMovement(input, dt);
 }
 
 void Car::Render() const

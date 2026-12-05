@@ -27,7 +27,21 @@ void Game::Run()
 
 void Game::Update(float dt)
 {
-	player.HandleMovement(dt);
+	CarInput input;
+
+	if (IsKeyDown(KEY_W))
+		input.throttle += 1.0f;
+
+	if (IsKeyDown(KEY_S))
+		input.throttle -= 1.0f;
+
+	if (IsKeyDown(KEY_A))
+		input.steering -= 1.0f;
+
+	if (IsKeyDown(KEY_D))
+		input.steering += 1.0f;
+
+	player.Update(input, dt);
 }
 
 void Game::Draw() const

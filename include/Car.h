@@ -2,10 +2,15 @@
 
 #include "raylib.h"
 
+struct CarInput
+{
+	float throttle = 0.0f;
+	float steering = 0.0f;
+};
+
 class Car
 {
 public:
-	Car() = default;
 	Car(Vector2 p, float s, float w, float h, float r);
 
 	float GetWidth() const;
@@ -13,7 +18,8 @@ public:
 	Vector2 GetPosition() const;
 	float GetSpeed() const;
 
-	void HandleMovement(float dt);
+	void HandleMovement(CarInput input, float dt);
+	void Update(CarInput input, float dt);
 	void Render() const;
 
 private:
