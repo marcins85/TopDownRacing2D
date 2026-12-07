@@ -11,7 +11,7 @@ struct CarInput
 class Car
 {
 public:
-	Car(Vector2 p, float s, float w, float h, float r);
+	Car(Vector2 position, float speed, float width, float height, float rotSpeed, float acceleration);
 
 	float GetWidth() const;
 	float GetHeight() const;
@@ -23,10 +23,12 @@ public:
 	void Render() const;
 
 private:
-	Vector2 position = { 0.0f, 0.0f };
-	float speed = 0;
-	float width = 0;
-	float height = 0;
-	float rotationSpeed = 0;
-	float rotation = 0;
+	Vector2 position = {0.0f, 0.0f};
+	float speed = 0.0f;
+	float width = 0.0f;
+	float height = 0.0f;
+	float rotationSpeed = 0.0f;
+	float acceleration = 0.0f;
+	float rotation = 0.0f;
+	Vector2 velocity = {0.0f, 0.0f};
 };
