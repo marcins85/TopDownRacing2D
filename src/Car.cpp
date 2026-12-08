@@ -10,6 +10,7 @@ Car::Car(Vector2 p, float s, float w, float h, float r, float a)
 	  rotationSpeed(r),
 	  acceleration(a)
 {
+	friction = 10.0f;
 }
 
 float Car::GetWidth() const
@@ -33,6 +34,7 @@ void Car::HandleMovement(CarInput input, float dt)
 
 	rotation += input.steering * rotationSpeed * dt;
 	velocity += forward * input.throttle * acceleration * dt;
+	velocity -= Vector2Normalize(velocity) * friction * dt;
 	float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
 	if (velocityLength >= maxSpeed)
 	{
