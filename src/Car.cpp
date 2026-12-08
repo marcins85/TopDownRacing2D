@@ -2,9 +2,14 @@
 #include "raymath.h"
 #include <iostream>
 
-Car::Car(Vector2 p, float s, float w, float h, float r) : position(p), maxSpeed(s), width(w), height(h), rotationSpeed(r)
+Car::Car(Vector2 p, float s, float w, float h, float r, float a)
+	: position(p),
+	  maxSpeed(s),
+	  width(w),
+	  height(h),
+	  rotationSpeed(r),
+	  acceleration(a)
 {
-
 }
 
 float Car::GetWidth() const
@@ -27,9 +32,13 @@ void Car::HandleMovement(CarInput input, float dt)
 	Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
 
 	rotation += input.steering * rotationSpeed * dt;
-	velocity.y += Clamp(forward.y * input.throttle * acceleration * dt, 0, maxSpeed);
+	velocity += forward * input.throttle * acceleration * dt;
+	float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
+	if (velocityLength >= maxSpeed)
+	{
+		velocity = Vector2Normalize(velocity) * maxSpeed;
+	}
 	position += velocity * dt;
-	std::cout << "x: " << velocity.x << "y: " << velocity.y << "\n";
 }
 
 void Car::Update(CarInput input, float dt)
@@ -39,17 +48,15 @@ void Car::Update(CarInput input, float dt)
 
 void Car::Render() const
 {
-	Rectangle rec = { 
-		position.x, 
-		position.y, 
-		width, 
-		height
-	};
+	Rectangle rec = {
+		position.x,
+		position.y,
+		width,
+		height};
 
 	Vector2 origin = {
 		width / 2.0f,
-		height / 2.0f
-	};
+		height / 2.0f};
 
 	DrawRectanglePro(rec, origin, rotation, RED);
 }
