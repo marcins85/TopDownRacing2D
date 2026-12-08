@@ -2,7 +2,7 @@
 #include "raymath.h"
 #include <iostream>
 
-Car::Car(Vector2 p, float s, float w, float h, float r) : position(p), speed(s), width(w), height(h), rotationSpeed(r)
+Car::Car(Vector2 p, float s, float w, float h, float r) : position(p), maxSpeed(s), width(w), height(h), rotationSpeed(r)
 {
 
 }
@@ -22,17 +22,14 @@ Vector2 Car::GetPosition() const
 	return position;
 }
 
-float Car::GetSpeed() const
-{
-	return speed;
-}
-
 void Car::HandleMovement(CarInput input, float dt)
 {
 	Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
 
-	position += forward * input.throttle * speed * dt;
 	rotation += input.steering * rotationSpeed * dt;
+	velocity.y += Clamp(forward.y * input.throttle * acceleration * dt, 0, maxSpeed);
+	position += velocity * dt;
+	std::cout << "x: " << velocity.x << "y: " << velocity.y << "\n";
 }
 
 void Car::Update(CarInput input, float dt)

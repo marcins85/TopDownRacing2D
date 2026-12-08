@@ -16,7 +16,6 @@ public:
 	float GetWidth() const;
 	float GetHeight() const;
 	Vector2 GetPosition() const;
-	float GetSpeed() const;
 
 	void HandleMovement(CarInput input, float dt);
 	void Update(CarInput input, float dt);
@@ -24,9 +23,12 @@ public:
 
 private:
 	Vector2 position = { 0.0f, 0.0f };
-	float speed = 0;
-	float width = 0;
-	float height = 0;
-	float rotationSpeed = 0;
-	float rotation = 0;
+	Vector2 velocity = { 0.0f, 0.0f };
+	float maxSpeed = 0.0f;
+	float width = 0.0f;
+	float height = 0.0f;
+	float rotationSpeed = 0.0f;
+	float rotation = 0.0f;
+	float acceleration = 80.0f;
+	float maxReverseSpeed = 50.0f;
 };
