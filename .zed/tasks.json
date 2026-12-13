@@ -1,0 +1,26 @@
+[
+    {
+        "label": "Config",
+        "command": "cmake -S . -B build -G Ninja"
+    },
+    {
+        "label": "Build",
+        "command": "cmake --build build"
+    },
+    {
+        "label": "Run",
+        "command": "./build/TopDownRacing2D"
+    },
+    {
+        "label": "Build & Run",
+        "command": "cmake --build build && ./build/TopDownRacing2D"
+    },
+    {
+        "label": "Clean",
+        "command": "cmake --build build --target clean"
+    },
+    {
+        "label": "Rebuild",
+        "command": "cmake --build build --clean-first"
+    }
+]
