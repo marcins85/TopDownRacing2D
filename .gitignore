@@ -1,6 +1,10 @@
 # Build directories
 /out/
 /build/
+/cmake-build-*/
+
+# Clangd
+/.cache
 
 # CMake
 CMakeLists.txt.user
