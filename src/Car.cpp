@@ -1,6 +1,5 @@
 #include "Car.h"
 #include "raymath.h"
-#include <iostream>
 
 Car::Car(Vector2 p, float s, float w, float h, float r, float a)
 	: position(p),
