@@ -5,7 +5,7 @@
 class Game
 {
 public:
-	Game(int w, int h, const char* t);
+	Game(int width, int height, const char* title);
  	~Game();
 
 	Game(const Game&) = delete;
