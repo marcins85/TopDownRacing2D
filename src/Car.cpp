@@ -1,15 +1,16 @@
 #include "Car.h"
 #include "raymath.h"
 
-Car::Car(Vector2 p, float s, float w, float h, float r, float a)
-	: position(p),
-	  maxSpeed(s),
-	  width(w),
-	  height(h),
-	  rotationSpeed(r),
-	  acceleration(a)
+Car::Car(Vector2 position, float maxSpeed, float width, float height, float rotationSpeed,
+	float acceleration, float friction)
+	: position(position),
+	  maxSpeed(maxSpeed),
+	  width(width),
+	  height(height),
+	  rotationSpeed(rotationSpeed),
+	  acceleration(acceleration),
+	  friction(friction)
 {
-	friction = 10.0f;
 }
 
 float Car::GetWidth() const
@@ -33,12 +34,22 @@ void Car::HandleMovement(CarInput input, float dt)
 
 	rotation += input.steering * rotationSpeed * dt;
 	velocity += forward * input.throttle * acceleration * dt;
-	velocity -= Vector2Normalize(velocity) * friction * dt;
 	float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
+
+	if (velocityLength <= friction * dt)
+	{
+		velocity = {0.0f, 0.0f};
+	}
+	else
+	{
+		velocity -= Vector2Normalize(velocity) * friction * dt;
+	}
+
 	if (velocityLength >= maxSpeed)
 	{
 		velocity = Vector2Normalize(velocity) * maxSpeed;
 	}
+
 	position += velocity * dt;
 }
 
