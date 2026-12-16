@@ -32,7 +32,6 @@ void Car::HandleMovement(CarInput input, float dt)
 {
 	Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
 
-	rotation += input.steering * rotationSpeed * dt;
 	velocity += forward * input.throttle * acceleration * dt;
 	float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
 
@@ -45,10 +44,16 @@ void Car::HandleMovement(CarInput input, float dt)
 		velocity -= Vector2Normalize(velocity) * friction * dt;
 	}
 
-	if (velocityLength >= maxSpeed)
+	velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
+
+	if (velocityLength > maxSpeed)
 	{
 		velocity = Vector2Normalize(velocity) * maxSpeed;
+		velocityLength = maxSpeed;
 	}
+
+	float rotationRatio = velocityLength / maxSpeed;
+	rotation += input.steering * rotationSpeed * rotationRatio * dt;
 
 	position += velocity * dt;
 }
