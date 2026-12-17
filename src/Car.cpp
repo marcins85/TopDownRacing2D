@@ -53,7 +53,7 @@ void Car::HandleMovement(CarInput input, float dt)
 	}
 
 	float rotationRatio = velocityLength / maxSpeed;
-	rotation += input.steering * rotationSpeed * rotationRatio * dt;
+	rotation += input.throttle * input.steering * rotationSpeed * rotationRatio * dt;
 
 	position += velocity * dt;
 }
