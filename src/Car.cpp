@@ -31,6 +31,7 @@ Vector2 Car::GetPosition() const
 void Car::HandleMovement(CarInput input, float dt)
 {
 	Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
+	Vector2 right = Vector2Rotate({1.0f, 0.0f}, rotation * DEG2RAD);
 
 	velocity += forward * input.throttle * acceleration * dt;
 	float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
@@ -52,9 +53,22 @@ void Car::HandleMovement(CarInput input, float dt)
 		velocityLength = maxSpeed;
 	}
 
-	float rotationRatio = velocityLength / maxSpeed;
-	rotation += input.throttle * input.steering * rotationSpeed * rotationRatio * dt;
+	float longitudalSpeed = forward.x * velocity.x + forward.y * velocity.y;
+	float lateralSpeed = right.x * velocity.x + right.y * velocity.y;
+	Vector2 lateralVelocity = right * lateralSpeed;
+	float grip = 10.0f;
+	float rotationRatio = longitudalSpeed / maxSpeed;
 
+	if (longitudalSpeed < 0)
+	{
+		rotation -= input.steering * rotationSpeed * rotationRatio * dt;
+	}
+	else
+	{
+		rotation += input.steering * rotationSpeed * rotationRatio * dt;
+	}
+
+	velocity -= lateralVelocity * grip * dt;
 	position += velocity * dt;
 }
 
