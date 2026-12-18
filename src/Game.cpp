@@ -1,18 +1,12 @@
 #include "Game.h"
 #include "raylib.h"
 
-Game::Game(int w, int h, const char *t)
-	: width(w),
-	  height(h),
-	  player({width / 2.0f, height / 2.0f},
-				100.0f,
-				20.0f,
-				40.0f,
-				120.0f,
-				40.0f,
-				30.0f)
+Game::Game(int width, int height, const char *title)
+	: width(width),
+	  height(height),
+	  player({width / 2.0f, height / 2.0f}, 100.0f, 20.0f, 40.0f, 120.0f, 40.0f, 30.0f, 10.0f)
 {
-	InitWindow(w, h, t);
+	InitWindow(width, height, title);
 	SetTargetFPS(60);
 }
 

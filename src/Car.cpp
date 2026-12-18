@@ -2,14 +2,15 @@
 #include "raymath.h"
 
 Car::Car(Vector2 position, float maxSpeed, float width, float height, float rotationSpeed,
-	float acceleration, float friction)
+	float acceleration, float friction, float grip)
 	: position(position),
 	  maxSpeed(maxSpeed),
 	  width(width),
 	  height(height),
 	  rotationSpeed(rotationSpeed),
 	  acceleration(acceleration),
-	  friction(friction)
+	  friction(friction),
+	  grip(grip)
 {
 }
 
@@ -56,17 +57,8 @@ void Car::HandleMovement(CarInput input, float dt)
 	float longitudalSpeed = forward.x * velocity.x + forward.y * velocity.y;
 	float lateralSpeed = right.x * velocity.x + right.y * velocity.y;
 	Vector2 lateralVelocity = right * lateralSpeed;
-	float grip = 10.0f;
 	float rotationRatio = longitudalSpeed / maxSpeed;
-
-	if (longitudalSpeed < 0)
-	{
-		rotation -= input.steering * rotationSpeed * rotationRatio * dt;
-	}
-	else
-	{
-		rotation += input.steering * rotationSpeed * rotationRatio * dt;
-	}
+	rotation += input.steering * rotationSpeed * rotationRatio * dt;
 
 	velocity -= lateralVelocity * grip * dt;
 	position += velocity * dt;
