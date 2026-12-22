@@ -4,7 +4,7 @@
 Game::Game(int width, int height, const char *title)
 	: width(width),
 	  height(height),
-	  player({width / 2.0f, height / 2.0f}, 100.0f, 20.0f, 40.0f, 120.0f, 40.0f, 30.0f, 10.0f)
+	  player({width / 2.0f, height / 2.0f}, 100.0f, 20.0f, 40.0f, 120.0f, 40.0f, 30.0f, 10.0f, 40.0f)
 {
 	InitWindow(width, height, title);
 	SetTargetFPS(60);

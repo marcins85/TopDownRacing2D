@@ -1,31 +1,52 @@
 #include "Car.h"
+#include "raylib.h"
 #include "raymath.h"
 
 // Funkcja odpowiedzialna za przyspieszenie, tarcie i ograniczenie prędkości
-void Car::HandleThread(CarInput input, Vector2& velocity, Vector2 forward, float acceleration, float friction, float dt)
+void Car::HandleThread(CarInput input, Vector2& velocity, Vector2 forward, Vector2 right, float acceleration, float friction, float dt)
 {
 	float throttle = input.throttle;
 
-	velocity += forward * throttle * acceleration * dt;
-	float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
+	// Obliczanie prędkości dołu i bocznej
+	longitudalSpeed = forward.x * velocity.x + forward.y * velocity.y;
+	lateralSpeed = right.x * velocity.x + right.y * velocity.y;
+	Vector2 longitudalVelocity = forward * longitudalSpeed;
+	Vector2 lateralVelocity = right * lateralSpeed;
+	float longitudalVelocityLength = sqrtf(longitudalVelocity.x * longitudalVelocity.x + longitudalVelocity.y * longitudalVelocity.y);
 
-	if (velocityLength <= friction * dt)
+	if ((input.throttle * longitudalSpeed) < 0 && longitudalSpeed != 0)
 	{
-		velocity = {0.0f, 0.0f};
+		if (longitudalVelocityLength <= brakeForce * dt)
+		{
+			longitudalVelocity = {0.0f, 0.0f};
+		}
+		else
+		{
+			longitudalVelocity -= Vector2Normalize(longitudalVelocity) * brakeForce * dt;
+		}
 	}
 	else
 	{
-		velocity -= Vector2Normalize(velocity) * friction * dt;
+		longitudalVelocity += forward * throttle * acceleration * dt;
+		longitudalVelocityLength = sqrtf(longitudalVelocity.x * longitudalVelocity.x + longitudalVelocity.y * longitudalVelocity.y);
+		// float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
+
+		if (longitudalVelocityLength <= friction * dt)
+		{
+			longitudalVelocity = {0.0f, 0.0f};
+		}
+		else
+		{
+			longitudalVelocity -= Vector2Normalize(longitudalVelocity) * friction * dt;
+		}
 	}
+
+	velocity = longitudalVelocity + lateralVelocity;
 }
 
 // Funkcja odpowiedzialna za rotację pojazdu i hamowanie boczne (grip)
 void Car::HandleRotation(float& rotation, Vector2& velocity, float steering, float rotationSpeed, float maxSpeed, Vector2 right, Vector2 forward, float grip, float dt)
 {
-	// Obliczanie prędkości dołu i bocznej
-	float longitudalSpeed = forward.x * velocity.x + forward.y * velocity.y;
-	float lateralSpeed = right.x * velocity.x + right.y * velocity.y;
-
 	// Ograniczenie prędkości maksymalnej
 	float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
 	if (velocityLength > maxSpeed)
@@ -45,7 +66,7 @@ void Car::HandleRotation(float& rotation, Vector2& velocity, float steering, flo
 }
 
 Car::Car(Vector2 position, float maxSpeed, float width, float height, float rotationSpeed,
-	float acceleration, float friction, float grip)
+	float acceleration, float friction, float grip, float brakeForce)
 	: position(position),
 	  maxSpeed(maxSpeed),
 	  width(width),
@@ -53,7 +74,8 @@ Car::Car(Vector2 position, float maxSpeed, float width, float height, float rota
 	  rotationSpeed(rotationSpeed),
 	  acceleration(acceleration),
 	  friction(friction),
-	  grip(grip)
+	  grip(grip),
+	  brakeForce(brakeForce)
 {
 }
 
@@ -72,14 +94,14 @@ Vector2 Car::GetPosition() const
 	return position;
 }
 
-void Car::HandleMovement(CarInput input, float dt)
+void Car::HandleMovement(float dt)
 {
 	// Obliczanie wektorów kierunkowych
 	Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
 	Vector2 right = Vector2Rotate({1.0f, 0.0f}, rotation * DEG2RAD);
 
 	// Obsługa przyspieszenia i tarcia (gaz/kotwiczenie)
-	HandleThread(input, velocity, forward, acceleration, friction, dt);
+	HandleThread(input, velocity, forward, right, acceleration, friction, dt);
 
 	// Rotacja pojazdu na podstawie sterowania
 	HandleRotation(rotation, velocity, input.steering, rotationSpeed, maxSpeed, right, forward, grip, dt);
@@ -90,7 +112,8 @@ void Car::HandleMovement(CarInput input, float dt)
 
 void Car::Update(CarInput input, float dt)
 {
-	HandleMovement(input, dt);
+	this->input = input;
+	HandleMovement(dt);
 }
 
 void Car::Render() const
