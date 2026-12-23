@@ -7,8 +7,8 @@ void Car::HandleThrottle(CarInput input, Vector2& velocity, Vector2 forward, Vec
     float throttle = input.throttle;
 
     // Calculate longitudinal and lateral speed
-    float longitudinalSpeed = forward.x * velocity.x + forward.y * velocity.y;
-    float lateralSpeed = right.x * velocity.x + right.y * velocity.y;
+    longitudinalSpeed = forward.x * velocity.x + forward.y * velocity.y;
+    lateralSpeed = right.x * velocity.x + right.y * velocity.y;
     Vector2 longitudinalVelocity = forward * longitudinalSpeed;
     Vector2 lateralVelocity = right * lateralSpeed;
     float longitudinalVelocityLength = sqrtf(longitudinalVelocity.x * longitudinalVelocity.x + longitudinalVelocity.y * longitudinalVelocity.y);
