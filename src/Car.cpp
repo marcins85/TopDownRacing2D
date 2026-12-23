@@ -48,32 +48,32 @@ void Car::HandleThrottle(CarInput input, Vector2& velocity, Vector2 forward, Vec
 // Handle rotation and lateral grip (traction)
 void Car::HandleRotation(float& rotation, Vector2& velocity, float steering, float rotationSpeed, float maxSpeed, Vector2 right, Vector2 forward, float grip, float dt)
 {
-	// Ograniczenie prędkości maksymalnej
+	// Limit maximum speed
 	float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
 	if (velocityLength > maxSpeed)
 	{
 		velocity = Vector2Normalize(velocity) * maxSpeed;
 	}
 
-	// Rozkład prędkości na składową wzdłużną (przód/tył) i boczną
+	// Decompose velocity into longitudinal (forward/reverse) and lateral components
 	longitudinalSpeed = forward.x * velocity.x + forward.y * velocity.y;
 	lateralSpeed = right.x * velocity.x + right.y * velocity.y;
 	Vector2 lateralVelocity = right * lateralSpeed;
 
-	// Ograniczenie prędkości cofania - samochód cofa się wolniej niż jedzie do przodu
+	// Limit reverse speed - the car drives slower in reverse than forward
 	if (longitudinalSpeed < 0)
 	{
 		longitudinalSpeed = (longitudinalSpeed < -maxReverseSpeed) ? -maxReverseSpeed : longitudinalSpeed;
 		velocity = forward * longitudinalSpeed + lateralVelocity;
 	}
 
-	// Obliczanie bocznej siły oporu
+	// Calculate lateral resistance force
 	float rotationRatio = longitudinalSpeed / maxSpeed;
 
-	// Modyfikacja rotacji na podstawie sterowania
+	// Adjust rotation based on steering
 	rotation += steering * rotationSpeed * rotationRatio * dt;
 
-	// Zastosowanie oporu bocznego (grip)
+	// Apply lateral resistance (grip)
 	velocity -= lateralVelocity * grip * dt;
 }
 
@@ -119,7 +119,7 @@ void Car::HandleMovement(float dt)
     // Vehicle rotation based on steering input
     HandleRotation(rotation, velocity, input.steering, rotationSpeed, maxSpeed, right, forward, grip, dt);
 
-	// Aktualizacja pozycji pojazdu
+	// Update vehicle position
 	position += velocity * dt;
 }
 
