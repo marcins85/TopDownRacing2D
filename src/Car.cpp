@@ -55,8 +55,19 @@ void Car::HandleRotation(float& rotation, Vector2& velocity, float steering, flo
 		velocity = Vector2Normalize(velocity) * maxSpeed;
 	}
 
-	// Obliczanie bocznej siły oporu
+	// Rozkład prędkości na składową wzdłużną (przód/tył) i boczną
+	longitudinalSpeed = forward.x * velocity.x + forward.y * velocity.y;
+	lateralSpeed = right.x * velocity.x + right.y * velocity.y;
 	Vector2 lateralVelocity = right * lateralSpeed;
+
+	// Ograniczenie prędkości cofania - samochód cofa się wolniej niż jedzie do przodu
+	if (longitudinalSpeed < 0)
+	{
+		longitudinalSpeed = (longitudinalSpeed < -maxReverseSpeed) ? -maxReverseSpeed : longitudinalSpeed;
+		velocity = forward * longitudinalSpeed + lateralVelocity;
+	}
+
+	// Obliczanie bocznej siły oporu
 	float rotationRatio = longitudinalSpeed / maxSpeed;
 
 	// Modyfikacja rotacji na podstawie sterowania
@@ -67,7 +78,7 @@ void Car::HandleRotation(float& rotation, Vector2& velocity, float steering, flo
 }
 
 Car::Car(Vector2 position, float maxSpeed, float width, float height, float rotationSpeed,
-    float acceleration, float friction, float grip, float brakeForce)
+    float acceleration, float friction, float grip, float brakeForce, float maxReverseSpeed)
     : position{position},
       maxSpeed(maxSpeed),
       width(width),
@@ -76,7 +87,8 @@ Car::Car(Vector2 position, float maxSpeed, float width, float height, float rota
       acceleration(acceleration),
       friction(friction),
       grip(grip),
-      brakeForce(brakeForce)
+      brakeForce(brakeForce),
+      maxReverseSpeed(maxReverseSpeed)
 {
 }
 

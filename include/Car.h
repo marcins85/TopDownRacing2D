@@ -32,9 +32,10 @@ public:
      * @param friction Friction force that slows down the car
      * @param grip Lateral grip/traction coefficient
      * @param brakeForce Braking force for deceleration
+     * @param maxReverseSpeed Maximum speed when driving in reverse (slower than maxSpeed)
      */
     Car(Vector2 position, float maxSpeed, float width, float height, float rotationSpeed,
-        float acceleration, float friction, float grip, float brakeForce);
+        float acceleration, float friction, float grip, float brakeForce, float maxReverseSpeed);
 
     /** Get car width */
     float GetWidth() const;
@@ -65,6 +66,7 @@ private:
 	    float friction = 0.0f;
 	    float grip = 0.0f;
 	    float brakeForce = 0.0f;
+	    float maxReverseSpeed = 0.0f;
 	    float rotation = 0.0f;
 	    Vector2 velocity{0.0f, 0.0f};
 	    CarInput input{0.0f, 0.0f};
