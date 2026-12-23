@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Car.h"
-#include <algorithm>
 
 // Game class - main game loop controller
 // Responsible for managing the game window, input handling, and rendering cycle

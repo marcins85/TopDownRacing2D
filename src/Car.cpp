@@ -13,7 +13,7 @@ void Car::HandleThrottle(CarInput input, Vector2& velocity, Vector2 forward, Vec
     Vector2 lateralVelocity = right * lateralSpeed;
     float longitudinalVelocityLength = sqrtf(longitudinalVelocity.x * longitudinalVelocity.x + longitudinalVelocity.y * longitudinalVelocity.y);
 
-    if ((throttle * longitudinalSpeed) \u003c 0 && longitudinalSpeed != 0)
+    if ((throttle * longitudinalSpeed) < 0 && longitudinalSpeed != 0)
     {
         // Braking when throttle opposes motion direction
         float brakeDistance = brakeForce * dt;
@@ -32,7 +32,7 @@ void Car::HandleThrottle(CarInput input, Vector2& velocity, Vector2 forward, Vec
         longitudinalVelocity += forward * throttle * acceleration * dt;
         float velocityLength = sqrtf(longitudinalVelocity.x * longitudinalVelocity.x + longitudinalVelocity.y * longitudinalVelocity.y);
 
-        if (velocityLength \u003c= friction * dt)
+        if (velocityLength <= friction * dt)
         {
             longitudinalVelocity = {0.0f, 0.0f};
         }
@@ -42,7 +42,7 @@ void Car::HandleThrottle(CarInput input, Vector2& velocity, Vector2 forward, Vec
         }
     }
 
-	velocity = longitudalVelocity + lateralVelocity;
+	velocity = longitudinalVelocity + lateralVelocity;
 }
 
 // Handle rotation and lateral grip (traction)
@@ -57,7 +57,7 @@ void Car::HandleRotation(float& rotation, Vector2& velocity, float steering, flo
 
 	// Obliczanie bocznej siły oporu
 	Vector2 lateralVelocity = right * lateralSpeed;
-	float rotationRatio = longitudalSpeed / maxSpeed;
+	float rotationRatio = longitudinalSpeed / maxSpeed;
 
 	// Modyfikacja rotacji na podstawie sterowania
 	rotation += steering * rotationSpeed * rotationRatio * dt;

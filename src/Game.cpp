@@ -33,17 +33,17 @@ void Game::Update(float dt)
 
     // Clamped throttle input (-1.0 to 1.0)
     if (IsKeyDown(KEY_W))
-        input.throttle = std::clamp(input.throttle + 0.5f, -1.0f, 1.0f);
+        input.throttle += 1.0f;//std::clamp(input.throttle + 0.5f, -1.0f, 1.0f);
     else if (IsKeyDown(KEY_S))
-        input.throttle = std::clamp(input.throttle - 0.5f, -1.0f, 1.0f);
+        input.throttle -= 1.0f;//std::clamp(input.throttle - 0.5f, -1.0f, 1.0f);
     else
         input.throttle = 0.0f;
 
     // Clamped steering input (-1.0 to 1.0)
     if (IsKeyDown(KEY_A))
-        input.steering = std::clamp(input.steering - 0.5f, -1.0f, 1.0f);
+        input.steering -= 1.0f;//std::clamp(input.steering - 0.5f, -1.0f, 1.0f);
     else if (IsKeyDown(KEY_D))
-        input.steering = std::clamp(input.steering + 0.5f, -1.0f, 1.0f);
+        input.steering += 1.0f;//std::clamp(input.steering + 0.5f, -1.0f, 1.0f);
     else
         input.steering = 0.0f;
 
