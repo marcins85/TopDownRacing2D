@@ -2,49 +2,50 @@
 #include "raylib.h"
 #include "raymath.h"
 
-// Funkcja odpowiedzialna za przyspieszenie, tarcie i ograniczenie prędkości
-void Car::HandleThread(CarInput input, Vector2& velocity, Vector2 forward, Vector2 right, float acceleration, float friction, float dt)
+void Car::HandleThrottle(CarInput input, Vector2& velocity, Vector2 forward, Vector2 right, float acceleration, float friction, float dt)
 {
-	float throttle = input.throttle;
+    float throttle = input.throttle;
 
-	// Obliczanie prędkości dołu i bocznej
-	longitudalSpeed = forward.x * velocity.x + forward.y * velocity.y;
-	lateralSpeed = right.x * velocity.x + right.y * velocity.y;
-	Vector2 longitudalVelocity = forward * longitudalSpeed;
-	Vector2 lateralVelocity = right * lateralSpeed;
-	float longitudalVelocityLength = sqrtf(longitudalVelocity.x * longitudalVelocity.x + longitudalVelocity.y * longitudalVelocity.y);
+    // Calculate longitudinal and lateral speed
+    float longitudinalSpeed = forward.x * velocity.x + forward.y * velocity.y;
+    float lateralSpeed = right.x * velocity.x + right.y * velocity.y;
+    Vector2 longitudinalVelocity = forward * longitudinalSpeed;
+    Vector2 lateralVelocity = right * lateralSpeed;
+    float longitudinalVelocityLength = sqrtf(longitudinalVelocity.x * longitudinalVelocity.x + longitudinalVelocity.y * longitudinalVelocity.y);
 
-	if ((input.throttle * longitudalSpeed) < 0 && longitudalSpeed != 0)
-	{
-		if (longitudalVelocityLength <= brakeForce * dt)
-		{
-			longitudalVelocity = {0.0f, 0.0f};
-		}
-		else
-		{
-			longitudalVelocity -= Vector2Normalize(longitudalVelocity) * brakeForce * dt;
-		}
-	}
-	else
-	{
-		longitudalVelocity += forward * throttle * acceleration * dt;
-		longitudalVelocityLength = sqrtf(longitudalVelocity.x * longitudalVelocity.x + longitudalVelocity.y * longitudalVelocity.y);
-		// float velocityLength = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y);
+    if ((throttle * longitudinalSpeed) \u003c 0 && longitudinalSpeed != 0)
+    {
+        // Braking when throttle opposes motion direction
+        float brakeDistance = brakeForce * dt;
+        if (longitudinalVelocityLength <= brakeDistance)
+        {
+            longitudinalVelocity = {0.0f, 0.0f};
+        }
+        else
+        {
+            longitudinalVelocity -= Vector2Normalize(longitudinalVelocity) * brakeForce * dt;
+        }
+    }
+    else
+    {
+        // Acceleration or no throttle input
+        longitudinalVelocity += forward * throttle * acceleration * dt;
+        float velocityLength = sqrtf(longitudinalVelocity.x * longitudinalVelocity.x + longitudinalVelocity.y * longitudinalVelocity.y);
 
-		if (longitudalVelocityLength <= friction * dt)
-		{
-			longitudalVelocity = {0.0f, 0.0f};
-		}
-		else
-		{
-			longitudalVelocity -= Vector2Normalize(longitudalVelocity) * friction * dt;
-		}
-	}
+        if (velocityLength \u003c= friction * dt)
+        {
+            longitudinalVelocity = {0.0f, 0.0f};
+        }
+        else
+        {
+            longitudinalVelocity -= Vector2Normalize(longitudinalVelocity) * friction * dt;
+        }
+    }
 
 	velocity = longitudalVelocity + lateralVelocity;
 }
 
-// Funkcja odpowiedzialna za rotację pojazdu i hamowanie boczne (grip)
+// Handle rotation and lateral grip (traction)
 void Car::HandleRotation(float& rotation, Vector2& velocity, float steering, float rotationSpeed, float maxSpeed, Vector2 right, Vector2 forward, float grip, float dt)
 {
 	// Ograniczenie prędkości maksymalnej
@@ -66,16 +67,16 @@ void Car::HandleRotation(float& rotation, Vector2& velocity, float steering, flo
 }
 
 Car::Car(Vector2 position, float maxSpeed, float width, float height, float rotationSpeed,
-	float acceleration, float friction, float grip, float brakeForce)
-	: position(position),
-	  maxSpeed(maxSpeed),
-	  width(width),
-	  height(height),
-	  rotationSpeed(rotationSpeed),
-	  acceleration(acceleration),
-	  friction(friction),
-	  grip(grip),
-	  brakeForce(brakeForce)
+    float acceleration, float friction, float grip, float brakeForce)
+    : position{position},
+      maxSpeed(maxSpeed),
+      width(width),
+      height(height),
+      rotationSpeed(rotationSpeed),
+      acceleration(acceleration),
+      friction(friction),
+      grip(grip),
+      brakeForce(brakeForce)
 {
 }
 
@@ -96,15 +97,15 @@ Vector2 Car::GetPosition() const
 
 void Car::HandleMovement(float dt)
 {
-	// Obliczanie wektorów kierunkowych
-	Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
-	Vector2 right = Vector2Rotate({1.0f, 0.0f}, rotation * DEG2RAD);
+    // Calculate direction vectors
+    Vector2 forward = Vector2Rotate({0.0f, -1.0f}, rotation * DEG2RAD);
+    Vector2 right = Vector2Rotate({1.0f, 0.0f}, rotation * DEG2RAD);
 
-	// Obsługa przyspieszenia i tarcia (gaz/kotwiczenie)
-	HandleThread(input, velocity, forward, right, acceleration, friction, dt);
+    // Handle acceleration and friction (gas/friction)
+    HandleThrottle(input, velocity, forward, right, acceleration, friction, dt);
 
-	// Rotacja pojazdu na podstawie sterowania
-	HandleRotation(rotation, velocity, input.steering, rotationSpeed, maxSpeed, right, forward, grip, dt);
+    // Vehicle rotation based on steering input
+    HandleRotation(rotation, velocity, input.steering, rotationSpeed, maxSpeed, right, forward, grip, dt);
 
 	// Aktualizacja pozycji pojazdu
 	position += velocity * dt;
